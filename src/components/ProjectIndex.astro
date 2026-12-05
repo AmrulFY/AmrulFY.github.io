@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div class="scroll" role="region" aria-label="Project index" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        <th scope="col">Project</th>
+        <th scope="col">Kind</th>
+        <th scope="col">State</th>
+      </tr>
+    </thead>
+    <tbody>
+      {projects.map(({ data }) => (
+        <tr>
+          <td class="year">{data.year}</td>
+          <td>
+            {data.link ? <a href={data.link}>{data.title}</a> : data.title}
+          </td>
+          <td>{data.kind}</td>
+          <td>{data.status}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 44rem;
+    font-size: var(--fs-sm);
+  }
+
+  td {
+    padding-block: 0.75rem;
+  }
+
+  .year {
+    color: var(--muted);
+  }
+
+  td:nth-child(2) {
+    max-width: 34rem;
+    color: var(--ink);
+  }
+</style>

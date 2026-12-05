@@ -1,0 +1,73 @@
+---
+import { site } from '../data/site';
+
+const { timeline, talks, tools } = site.background;
+---
+
+<section id="background" class="ruled" aria-labelledby="background-title">
+  <div class="container">
+    <h2 id="background-title" class="sec-title">
+      <span class="sec">§3</span> Background
+    </h2>
+    <div class="cols">
+      <div>
+        <h3>Work and study</h3>
+        <ul>
+          {timeline.map((t) => (
+            <li>
+              <span class="when num">{t.when}</span>
+              {t.what}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3>Talks I have given</h3>
+        <ul>
+          {talks.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3>Tools I use most</h3>
+        <ul>
+          {tools.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem 3rem;
+  }
+
+  .cols > div {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+
+  h3 {
+    font-family: var(--font);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  li {
+    color: var(--ink-2);
+    margin-bottom: 0.75rem;
+  }
+
+  .when {
+    display: block;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+</style>

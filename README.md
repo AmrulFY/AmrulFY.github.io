@@ -28,14 +28,19 @@ Nonaktif secara default. Untuk mengaktifkan, uncomment salah satu snippet di `sr
 
 ## Menambah proyek
 
-Buat file baru di `src/content/projects/nama-proyek.md` (lihat frontmatter contoh).
-Data situs (nama, tautan, skills, menu) ada di `src/data/site.ts`.
+Buat file baru di `src/content/projects/nama-proyek.md`. Skema ada di `src/content.config.ts`.
+
+- `featured: true` tampil sebagai studi kasus di §1 (paragraf di body markdown, angka di `measured` atau `figure`).
+- Tanpa `featured`, proyek tampil sebagai satu baris di tabel §2. `link` membuat judulnya jadi tautan.
+- Angka hanya dari dokumen sumber; aturan penulisan teks ada di `design/COPY.md`.
+
+Data situs (nama, tautan, menu, background) ada di `src/data/site.ts`. Arah visual ada di `design/DESIGN.md`.
 
 ## Struktur
 
 ```
 src/
-  components/   Nav, Hero, About, ProjectCard, Skills, Contact, Footer
+  components/   Nav, Hero, CaseStudy, ProjectIndex, Background, Contact, Footer
   content/projects/*.md
   layouts/Base.astro     (meta, OG, JSON-LD)
   pages/index.astro, 404.astro

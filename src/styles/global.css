@@ -1,8 +1,9 @@
 /* =============================================
-   GLOBAL STYLES — AmrulFY Portfolio
+   GLOBAL STYLES, AmrulFY portfolio
+   Direction: design/DESIGN.md (ENERGY 2 / RHYTHM 2 / MOTION 1)
    ============================================= */
 
-/* --- Reset & Box Model --- */
+/* --- Reset --- */
 *,
 *::before,
 *::after {
@@ -21,12 +22,9 @@ html {
 body {
   font-family: var(--font);
   font-size: var(--fs-body);
-  line-height: 1.7;
+  line-height: 1.6;
   color: var(--ink);
   background-color: var(--bg);
-  transition:
-    background-color var(--dur-slow) var(--ease),
-    color var(--dur-slow) var(--ease);
   overflow-x: hidden;
 }
 
@@ -35,34 +33,44 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-serif);
+  font-weight: 400;
   line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
   color: var(--ink);
 }
 
 h1 {
   font-size: var(--fs-h1);
+  line-height: 1.08;
 }
 h2 {
   font-size: var(--fs-h2);
 }
 h3 {
   font-size: var(--fs-h3);
+  font-weight: 500;
 }
 
 p {
-  max-width: 62ch;
+  max-width: var(--maxw-text);
   color: var(--ink-2);
 }
 
+strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Links are underlined text. Hover thickens the line, no color shift. */
 a {
-  color: var(--accent);
-  text-decoration: none;
-  transition: color var(--dur) var(--ease);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 a:hover {
-  color: var(--accent-2);
+  text-decoration-thickness: 2px;
 }
 
 img,
@@ -77,91 +85,70 @@ ol {
   list-style: none;
 }
 
-/* --- Layout utilities --- */
+/* Tabular figures for every metric and date column. */
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* --- Tables (the "Measured" motif and the project index) --- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+caption {
+  text-align: left;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--muted);
+  padding-bottom: var(--space-sm);
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.625rem 1rem 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+}
+thead th {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom-color: var(--ink);
+}
+
+/* --- Layout --- */
 .container {
   width: min(100% - 2.5rem, var(--maxw));
   margin-inline: auto;
 }
 
 section {
-  padding-block: clamp(4.5rem, 10vw, 7.5rem);
+  padding-block: clamp(3.5rem, 8vw, 6rem);
 }
 
-/* --- Buttons --- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.5rem;
-  border-radius: var(--radius-full);
-  font-family: var(--font);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-  cursor: pointer;
-  transition:
-    background var(--dur) var(--ease),
-    color var(--dur) var(--ease),
-    transform var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease);
+/* --- Sections: a 1px ink rule on top and a "§n" paper-style title --- */
+section.ruled {
+  padding-block: 0 clamp(3.5rem, 8vw, 5.5rem);
+}
+section.ruled > .container {
+  border-top: 1px solid var(--ink);
+  padding-top: 1.5rem;
 }
 
-.btn:hover {
-  background: transparent;
-  color: var(--accent);
-  box-shadow: 0 0 20px var(--accent-glow);
-  transform: translateY(-1px);
+.sec-title {
+  margin-bottom: 2.5rem;
 }
 
-.btn.ghost {
-  background: transparent;
-  color: var(--accent);
-}
-
-.btn.ghost:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 0 0 20px var(--accent-glow);
-}
-
-/* --- Section heading with accent bar --- */
-.section-label {
-  display: inline-block;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 0.75rem;
-}
-
-/* --- Card base (glassmorphism) --- */
-.card-glass {
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  transition:
-    border-color var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease),
-    transform var(--dur-slow) var(--ease);
-}
-
-.card-glass:hover {
-  border-color: var(--line-hover);
-  box-shadow: 0 8px 40px var(--accent-glow);
-  transform: translateY(-4px);
+.sec {
+  font-style: italic;
+  color: var(--muted);
 }
 
 /* --- Accessibility --- */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 .skip {
@@ -172,7 +159,6 @@ section {
   height: 1px;
   overflow: hidden;
 }
-
 .skip:focus {
   position: fixed;
   left: 1rem;
@@ -180,11 +166,11 @@ section {
   width: auto;
   height: auto;
   z-index: 9999;
-  background: var(--surface-solid);
+  background: var(--bg);
   color: var(--ink);
   border: 2px solid var(--accent);
   padding: 0.5rem 1.25rem;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   font-weight: 600;
 }
 
@@ -200,34 +186,4 @@ section {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* --- Scroll reveal animations --- */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.reveal {
-  opacity: 0;
-  animation: fadeUp var(--dur-slow) var(--ease) both;
-}
-
-.reveal.in-view {
-  animation-play-state: running;
 }
