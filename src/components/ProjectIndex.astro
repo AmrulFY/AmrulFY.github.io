@@ -8,38 +8,47 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-<div class="scroll" role="region" aria-label="Project index" tabindex="0">
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Year</th>
-        <th scope="col">Project</th>
-        <th scope="col">Kind</th>
-        <th scope="col">State</th>
+<!-- ARIA roles are explicit because the narrow layout changes `display`,
+     which makes some browsers drop the native table semantics. -->
+<table role="table" aria-label="Project index">
+  <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader" scope="col">
+        Year
+      </th>
+      <th role="columnheader" scope="col">
+        Project
+      </th>
+      <th role="columnheader" scope="col">
+        Kind
+      </th>
+      <th role="columnheader" scope="col">
+        State
+      </th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {projects.map(({ data }) => (
+      <tr role="row">
+        <td role="cell" class="year">
+          {data.year}
+        </td>
+        <td role="cell" class="title">
+          {data.link ? <a href={data.link}>{data.title}</a> : data.title}
+        </td>
+        <td role="cell" class="kind">
+          {data.kind}
+        </td>
+        <td role="cell" class="state">
+          {data.status}
+        </td>
       </tr>
-    </thead>
-    <tbody>
-      {projects.map(({ data }) => (
-        <tr>
-          <td class="year">{data.year}</td>
-          <td>
-            {data.link ? <a href={data.link}>{data.title}</a> : data.title}
-          </td>
-          <td>{data.kind}</td>
-          <td>{data.status}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
+    ))}
+  </tbody>
+</table>
 
 <style>
-  .scroll {
-    overflow-x: auto;
-  }
-
   table {
-    min-width: 44rem;
     font-size: var(--fs-sm);
   }
 
@@ -51,8 +60,54 @@ const { projects } = Astro.props;
     color: var(--muted);
   }
 
-  td:nth-child(2) {
+  .title {
     max-width: 34rem;
     color: var(--ink);
+  }
+
+  /* Narrow screens: each row becomes a block. Title first, then
+     "year · kind · state" as one muted line. */
+  @media (max-width: 44rem) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      padding-block: 0.875rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+      font-size: var(--fs-xs);
+      color: var(--muted);
+    }
+
+    .title {
+      order: -1;
+      flex-basis: 100%;
+      max-width: none;
+      margin-bottom: 0.25rem;
+      font-size: var(--fs-sm);
+      color: var(--ink);
+    }
+
+    .kind::before,
+    .state::before {
+      content: '\00a0·\00a0';
+    }
   }
 </style>
