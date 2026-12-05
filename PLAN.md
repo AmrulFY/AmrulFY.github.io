@@ -20,7 +20,7 @@ Lewati bagian ini jika langsung migrasi ke kerangka Astro; semua bug kritis suda
 - ☐ Finalisasi arah visual: uji palet/typeface di `tokens.css`; tambahkan dark mode (`prefers-color-scheme`) dan toggle bila perlu.
 - ☐ Isi tiap proyek: masalah, dataset, metode, metrik hasil (field `metric`), grafik/screenshot, tautan demo.
 - ☐ Tambahkan bukti untuk klaim kriptografi (proyek/riset/tulisan) atau ubah headline agar sesuai.
-- ☐ Section tambahan bila relevan: materi training/edukasi (mis. data BPS/OJK, konten @simplemath_id), tulisan/blog.
+- ☐ Section tambahan bila relevan: talk/sharing session dan tulisan teknis seputar AI engineering dan ML.
 - ☐ Siapkan aset: `ft.png` → WebP/AVIF, `cv.pdf`, `og.png`.
 - ☐ Satu momen animasi saja (mis. reveal hero), selebihnya statis.
 
