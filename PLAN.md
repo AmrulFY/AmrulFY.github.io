@@ -37,7 +37,7 @@ Lewati bagian ini jika langsung migrasi ke kerangka Astro; semua bug kritis suda
 
 - ✅ Workflow deploy GitHub Pages, sitemap, `robots.txt`, meta description, Open Graph/Twitter card, canonical, JSON-LD `Person`, halaman 404, favicon. `og.png` (1200×630) sudah digenerate.
 - ✅ CI pada pull request: lint, `astro check`, build, cek tautan (`.github/workflows/ci.yml` di root repo + cek tautan lychee).
-- ✅ Deploy: workflow eksplisit di root (`.github/workflows/deploy.yml`, build `portfolio-astro/` → upload `dist`), menggantikan `withastro/action` lama yang mengasumsikan proyek di root.
+- ✅ Deploy: workflow eksplisit di root (`.github/workflows/deploy.yml`, build di root → upload `dist`), menggantikan `withastro/action` lama yang mengasumsikan proyek di root.
 - ✅ Lighthouse CI dengan ambang: Performance ≥ 90, Accessibility ≥ 95, SEO ≥ 95, Best Practices ≥ 95 (`.lighthouserc.json` + job `lighthouse` di CI).
 - ✅ Uji aksesibilitas: skip link, `:focus-visible`, `prefers-reduced-motion`, aria-label/expanded, alt, `rel=noopener` — lolos audit statis. Kontras: indigo `#7c6ff7`/navy 4.98, sky `#38bdf8`/navy 8.91, light `#4f46e5`/putih 6.29, `#0369a1`/putih 5.93 (semua ≥ 4.5; teks tombol putih/indigo 3.84 hanya untuk UI bold, masih ≥ 3.0). Uji manual keyboard/screen reader tetap disarankan sekali sebelum publish.
 - ☐ Custom domain + HTTPS (CNAME), update `site` di `astro.config.mjs` dan `robots.txt` — ditunda hingga kamu punya domain.

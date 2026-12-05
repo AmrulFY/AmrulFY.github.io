@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./portfolio-astro/dist",
+      "staticDistDir": "./dist",
       "url": ["http://localhost/"],
       "numberOfRuns": 3
     },

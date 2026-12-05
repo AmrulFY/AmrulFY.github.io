@@ -17,7 +17,7 @@ npm run check    # astro check (tipe)
 1. Foto profil sudah di `src/assets/ft.png` (otomatis jadi AVIF/WebP responsif via `astro:assets`).
 2. `public/cv.pdf` ✅ dan `public/og.png` ✅ (1200×630) sudah ada.
 3. GitHub → Settings → Pages → Source: **GitHub Actions**.
-4. Push ke `main`; workflow deploy di root repo (`../.github/workflows/deploy.yml`) akan build folder ini dan deploy ke Pages. Setiap PR otomatis dicek via `../.github/workflows/ci.yml` (lint, `astro check`, build, cek tautan, Lighthouse).
+4. Push ke `main`; workflow `.github/workflows/deploy.yml` akan build dan deploy ke Pages. Setiap PR otomatis dicek via `.github/workflows/ci.yml` (lint, `astro check`, build, cek tautan, Lighthouse).
 
 ## Analytics (opsional, ramah privasi)
 
