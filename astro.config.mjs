@@ -5,4 +5,6 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://amrulfy.github.io',
   integrations: [sitemap()],
+  // About 9 KB of CSS: inlining it removes the only render-blocking request.
+  build: { inlineStylesheets: 'always' },
 });

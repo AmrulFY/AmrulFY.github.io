@@ -15,14 +15,11 @@ import { site } from '../data/site';
           </li>
         ))}
       </ul>
-      <button
-        id="theme-toggle"
-        class="theme"
-        type="button"
-        aria-label="Switch color theme"
-      >
+      <!-- Accessible name is the visible label plus " theme" (WCAG 2.5.3). -->
+      <button id="theme-toggle" class="theme" type="button">
         <span class="to-dark">Dark</span>
         <span class="to-light">Light</span>
+        <span class="visually-hidden"> theme</span>
       </button>
     </nav>
   </div>
