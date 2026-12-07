@@ -51,6 +51,9 @@ import { site } from '../data/site';
     height: 100%;
     object-fit: cover;
     border-radius: 2px;
+    /* Black and white, with a little extra contrast so the face separates
+       from the dark background. The accent stays on the route frame. */
+    filter: grayscale(1) contrast(1.08);
   }
 
   /* Four edges, drawn as two routes from the top-left node to the
