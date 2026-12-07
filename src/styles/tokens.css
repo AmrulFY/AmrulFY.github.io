@@ -57,5 +57,11 @@
 
   --radius-sm: 4px;
 
-  --nav-h: 4.5rem;
+  --nav-h: 4.75rem; /* sticky header height, desktop */
+}
+
+@media (max-width: 44rem) {
+  :root {
+    --nav-h: 6.25rem; /* two rows: name and theme, then the menu */
+  }
 }

@@ -15,7 +15,8 @@
 /* --- Base --- */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 1rem;
+  /* Anchors land below the sticky header. */
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -71,14 +72,29 @@ strong {
   letter-spacing: 0;
 }
 
+/* Links: a thin grey rule is always there, so links read as links; on
+   hover or focus an accent line draws over it from left to right. */
 a {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  background-image:
+    linear-gradient(var(--accent-line), var(--accent-line)),
+    linear-gradient(var(--line), var(--line));
+  background-size:
+    0% 2px,
+    100% 1px;
+  background-position:
+    0 100%,
+    0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.2s ease;
 }
-a:hover {
-  text-decoration-thickness: 2px;
+a:hover,
+a:focus-visible {
+  background-size:
+    100% 2px,
+    100% 1px;
 }
 
 img,
@@ -147,6 +163,9 @@ section {
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+.skip {
+  background: none;
 }
 .skip:focus {
   position: fixed;

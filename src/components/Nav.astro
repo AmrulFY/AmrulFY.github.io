@@ -8,68 +8,129 @@ import { site } from '../data/site';
       {site.name}
     </a>
     <nav aria-label="Primary">
-      <ul>
-        {site.nav.map((n) => (
-          <li>
-            <a href={n.href}>{n.label}</a>
-          </li>
-        ))}
-      </ul>
-      <!-- Accessible name is the visible label plus " theme" (WCAG 2.5.3). -->
-      <button id="theme-toggle" class="theme" type="button">
-        <span class="to-dark">Dark</span>
-        <span class="to-light">Light</span>
-        <span class="visually-hidden"> theme</span>
-      </button>
+      <!-- Reading route: the dot of the section being read fills, and the
+           line fills up to it. Plan: design/INTERACTION-PLAN.md (local). -->
+      <div class="route" data-route-nav>
+        <ol>
+          {site.nav.map((n) => (
+            <li>
+              <a href={n.href}>{n.label}</a>
+              <span class="dot" aria-hidden="true" />
+            </li>
+          ))}
+        </ol>
+        <span class="track" aria-hidden="true" />
+        <span class="fill" aria-hidden="true" />
+      </div>
     </nav>
+    <!-- Accessible name is the visible label plus " theme" (WCAG 2.5.3).
+         The mark uses route-trace shapes: square = Dark, circle = Light. -->
+    <button id="theme-toggle" class="theme" type="button">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="to-dark">Dark</span>
+      <span class="to-light">Light</span>
+      <span class="visually-hidden"> theme</span>
+    </button>
   </div>
 </header>
 
 <style>
+  /* Sticky so the reading route stays in view. */
   .bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
 
   .row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    padding-block: 1.25rem;
+    padding-block: 0.75rem;
   }
 
   .brand {
     font-weight: 600;
     letter-spacing: -0.01em;
     text-decoration: none;
+    background: none;
   }
 
-  nav {
+  /* --- Reading route --- */
+  .route {
+    position: relative;
+    padding-bottom: 1rem;
+  }
+  ol {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 1.5rem;
+    column-gap: 2rem;
   }
-
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 1.5rem;
+  li {
+    position: relative;
   }
-
-  ul a {
-    display: inline-block;
-    padding-block: 0.625rem;
+  li a {
+    display: block;
+    padding-block: 0.5rem 0.25rem;
     font-size: var(--fs-sm);
+    color: var(--ink-2);
     text-decoration: none;
+    background: none;
+  }
+  li a:hover {
+    color: var(--ink);
+  }
+  li a[aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .dot {
+    position: absolute;
+    left: 0;
+    bottom: -0.8rem;
+    z-index: 1;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--bg);
+    transition:
+      border-color 0.2s,
+      background 0.2s,
+      transform 0.2s;
+  }
+  .dot.passed {
+    border-color: var(--accent-line);
+  }
+  .dot.here {
+    border-color: var(--accent-line);
+    background: var(--accent-line);
+    transform: scale(1.2);
+  }
+  .track,
+  .fill {
+    position: absolute;
+    left: 0.3125rem;
+    bottom: calc(0.3125rem - 1px);
+    height: 2px;
+  }
+  .track {
+    width: 0;
+    background: var(--line);
+  }
+  .fill {
+    width: 0;
+    background: var(--accent-line);
+    transition: width 0.3s ease;
   }
 
-  ul a:hover {
-    text-decoration: underline;
-  }
-
+  /* --- Theme button --- */
   .theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     min-height: 2.75rem;
     padding-inline: 0.875rem;
     border: 1px solid var(--line);
@@ -80,19 +141,65 @@ import { site } from '../data/site';
     font-size: var(--fs-sm);
     cursor: pointer;
   }
-
   .theme:hover {
     border-color: var(--ink);
   }
-
   .theme:active {
     background: var(--bg-raised);
+  }
+  .mark {
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--accent-line);
+    border-radius: 2px;
+    background: var(--accent-line);
+    transition:
+      border-radius 0.2s ease,
+      background 0.2s ease;
+  }
+  :global([data-theme='dark']) .mark {
+    border-radius: 50%;
+    background: transparent;
   }
 
   /* The button names the theme it switches to. */
   :global([data-theme='dark']) .to-dark,
   :global(:root:not([data-theme='dark'])) .to-light {
     display: none;
+  }
+
+  /* Narrow screens: name and theme on the first row, the menu below.
+     The route line is hidden; the current section gets an accent rule. */
+  @media (max-width: 44rem) {
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      row-gap: 0;
+      padding-block: 0.5rem 0;
+    }
+    nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .route {
+      padding-bottom: 0;
+    }
+    ol {
+      justify-content: space-between;
+      column-gap: 1rem;
+    }
+    li a {
+      padding-block: 0.625rem;
+    }
+    .dot,
+    .track,
+    .fill {
+      display: none;
+    }
+    li a[aria-current] {
+      text-decoration: underline 2px var(--accent-line);
+      text-underline-offset: 6px;
+    }
   }
 </style>
 
@@ -103,4 +210,58 @@ import { site } from '../data/site';
     root.setAttribute('data-theme', next);
     localStorage.setItem('theme', next);
   });
+
+  // Reading route: the last section whose top has passed 30% of the
+  // viewport is "here"; earlier stops are "passed".
+  const nav = document.querySelector<HTMLElement>('[data-route-nav]');
+  if (nav) {
+    const items = [...nav.querySelectorAll('li')];
+    const fill = nav.querySelector<HTMLElement>('.fill');
+    const track = nav.querySelector<HTMLElement>('.track');
+    const targets = items.map((li) => {
+      const hash = li.querySelector('a')?.hash ?? '';
+      return hash ? document.getElementById(hash.slice(1)) : null;
+    });
+    const dotX = (li: Element) =>
+      (li.querySelector('.dot')?.getBoundingClientRect().left ?? 0) -
+      nav.getBoundingClientRect().left;
+
+    let last = -2;
+    const update = () => {
+      const line = innerHeight * 0.3;
+      let here = -1;
+      targets.forEach((t, i) => {
+        if (t && t.getBoundingClientRect().top <= line) here = i;
+      });
+      if (track) track.style.width = `${dotX(items[items.length - 1])}px`;
+      if (fill) fill.style.width = here < 0 ? '0' : `${dotX(items[here])}px`;
+      if (here === last) return;
+      last = here;
+      items.forEach((li, i) => {
+        const a = li.querySelector('a');
+        const dot = li.querySelector('.dot');
+        dot?.classList.toggle('here', i === here);
+        dot?.classList.toggle('passed', here >= 0 && i < here);
+        if (i === here) a?.setAttribute('aria-current', 'location');
+        else a?.removeAttribute('aria-current');
+      });
+    };
+
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => {
+      last = -2;
+      onScroll();
+    });
+    document.fonts?.ready.then(update);
+    update();
+  }
 </script>

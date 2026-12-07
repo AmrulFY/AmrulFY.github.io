@@ -11,19 +11,36 @@ const { projects } = Astro.props;
 // "IDCamp course" -> "Course".
 const shortKind = (kind: string) =>
   /course/i.test(kind) ? 'Course' : kind.split(',')[0];
+
+// Repo name for the hover label, from the last part of the URL.
+const repoName = (url: string) =>
+  new URL(url).pathname.split('/').filter(Boolean).pop() ?? 'Repo';
 ---
 
+<!-- Rows with a public repo are links across the whole row: the title is
+     the only <a>, its ::after covers the row. On hover the title draws its
+     line and "Repo" turns into the repo name. -->
 <ol class="index">
   {projects.map(({ data }) => (
-    <li>
+    <li class:list={{ linked: !!data.link }}>
       <span class="y mono">{data.year}</span>
-      <span class="t">{data.title}</span>
-      <span class="k mono">{shortKind(data.kind)}</span>
-      <span class="l mono">
-        {data.link && (
+      <span class="t">
+        {data.link ? (
           <a href={data.link}>
-            Repo<span class="visually-hidden">: {data.title}</span>
+            {data.title}
+            <span class="visually-hidden"> (GitHub repository)</span>
           </a>
+        ) : (
+          data.title
+        )}
+      </span>
+      <span class="k mono">{shortKind(data.kind)}</span>
+      <span class="r mono" aria-hidden="true">
+        {data.link && (
+          <>
+            <span class="short">Repo</span>
+            <span class="full">{repoName(data.link)}</span>
+          </>
         )}
       </span>
     </li>
@@ -32,11 +49,13 @@ const shortKind = (kind: string) =>
 
 <style>
   li {
+    position: relative;
     display: grid;
-    grid-template-columns: var(--rail) minmax(0, 1fr) 7rem 3.5rem;
+    grid-template-columns: var(--rail) minmax(0, 1fr) 7rem 13rem;
     align-items: baseline;
     padding-block: 0.75rem;
     border-bottom: 1px solid var(--line);
+    transition: background 0.15s ease;
   }
   li:first-child {
     border-top: 1px solid var(--line);
@@ -49,9 +68,50 @@ const shortKind = (kind: string) =>
     font-weight: 500;
     padding-right: 1.5rem;
   }
-  .l a {
-    display: inline-block;
-    padding-block: 0.25rem;
+  .t a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .r {
+    color: var(--muted);
+    text-align: right;
+    padding-right: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .full {
+    display: none;
+    color: var(--ink);
+  }
+
+  .linked:hover,
+  .linked:focus-within {
+    background: var(--bg-raised);
+  }
+  .linked:hover .t a,
+  .linked:focus-within .t a {
+    background-size:
+      100% 2px,
+      100% 1px;
+  }
+  .linked:hover .short,
+  .linked:focus-within .short {
+    display: none;
+  }
+  .linked:hover .full,
+  .linked:focus-within .full {
+    display: inline;
+  }
+  /* The row carries the focus ring, not the stretched link. */
+  .t a:focus-visible {
+    outline: none;
+  }
+  .linked:has(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
 
   @media (max-width: 44rem) {
@@ -66,8 +126,16 @@ const shortKind = (kind: string) =>
     .k {
       grid-column: 2;
     }
-    .l {
+    .r {
       grid-column: 3;
+      padding-right: 0;
+    }
+    /* No hover on touch: keep the short label. */
+    .linked .full {
+      display: none !important;
+    }
+    .linked .short {
+      display: inline !important;
     }
   }
 </style>

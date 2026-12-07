@@ -17,6 +17,18 @@ interface Props {
 const { trace, id } = Astro.props;
 const routes = trace.routes ?? [];
 const pad = (n: number) => String(n).padStart(2, '0');
+
+// Routes whose fork step calls an LLM. Used for the node shape on each
+// route button and for the fork node when the route changes.
+const llmRoutes = trace.steps
+  .flatMap((s) => s.variants ?? [])
+  .filter((v) => v.llm)
+  .map((v) => v.route);
+
+// "Slot fast path" reads "or slot fast path" as an alternative; acronyms
+// such as "LLM router" keep their capitals.
+const asAlt = (label: string) =>
+  /^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label;
 ---
 
 <figure class="trace" data-trace aria-labelledby={`${id}-cap`}>
@@ -34,6 +46,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
           data-set={r.id}
           aria-pressed={i === 0 ? 'true' : 'false'}
         >
+          <span
+            class:list={['bn', { llm: llmRoutes.includes(r.id) }]}
+            aria-hidden="true"
+          />
           {r.label}
         </button>
       ))}
@@ -44,13 +60,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
     {trace.steps.map((s, i) => (
       <li class="step" data-step={i + 1}>
         {s.variants ? (
-          s.variants.map((v, j) => (
-            <span
-              class:list={['node', { llm: v.llm, first: j === 0 }]}
-              data-only={v.route}
-              aria-hidden="true"
-            />
-          ))
+          <span
+            class:list={['node', 'fork', { llm: s.variants[0].llm }]}
+            data-llm-routes={s.variants
+              .filter((v) => v.llm)
+              .map((v) => v.route)
+              .join(' ')}
+            aria-hidden="true"
+          />
         ) : (
           <span class:list={['node', { llm: s.llm }]} aria-hidden="true" />
         )}
@@ -60,7 +77,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
             s.variants.map((v, j) => (
               <span class:list={['v', { first: j === 0 }]} data-only={v.route}>
                 {j > 0 && <span class="or">or </span>}
-                {v.label}
+                <span class="vt" data-main={v.label} data-alt={asAlt(v.label)}>
+                  {j > 0 ? asAlt(v.label) : v.label}
+                </span>
                 {v.llm && <span class="visually-hidden"> (LLM call)</span>}
               </span>
             ))
@@ -127,6 +146,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--ink-2);
     font: inherit;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  /* Each route button carries the node shape of its fork step. */
+  .bn {
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--accent-line);
+    border-radius: 50%;
+  }
+  .bn.llm {
+    border-radius: 2px;
+    background: var(--accent-line);
   }
   .switch button:hover {
     border-color: var(--muted);
@@ -172,15 +205,40 @@ const pad = (n: number) => String(n).padStart(2, '0');
     border-radius: 50%;
     background: var(--bg);
     border: 2px solid var(--accent-line);
-    transition: transform 0.15s ease;
+    transition:
+      transform 0.15s ease,
+      border-radius 0.2s ease,
+      background 0.2s ease;
   }
   .node.llm {
     border-radius: 2px;
     background: var(--accent-line);
   }
-  /* Fork without JS: only the first variant's node is drawn. */
-  .node[data-only]:not(.first) {
-    display: none;
+  /* The fork node changes shape with one ring when the route changes. */
+  .node.switching {
+    animation: ring 0.45s ease-out 1;
+  }
+  @keyframes ring {
+    from {
+      box-shadow: 0 0 0 0 var(--accent-line);
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+  /* New labels and metrics fade in once. */
+  .enter {
+    animation: fadein 0.25s ease 1;
+  }
+  @keyframes fadein {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .n {
@@ -205,10 +263,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--muted);
   }
 
-  /* With JS: the chosen route's variant leads, the other reads "or X". */
-  [data-route] .node[data-only] {
-    display: none;
-  }
   .metric[hidden] {
     display: none;
   }
@@ -322,29 +376,46 @@ const pad = (n: number) => String(n).padStart(2, '0');
       ...fig.querySelectorAll<HTMLButtonElement>('.switch [data-set]'),
     ];
 
-    const apply = (route: string) => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Restart a one-shot CSS animation on an element.
+    const replay = (el: HTMLElement, cls: string) => {
+      if (reduce) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    };
+
+    const apply = (route: string, animate: boolean) => {
       fig.dataset.route = route;
       for (const b of buttons) {
         b.setAttribute('aria-pressed', String(b.dataset.set === route));
       }
+      for (const node of fig.querySelectorAll<HTMLElement>('.node.fork')) {
+        const llm = (node.dataset.llmRoutes ?? '').split(' ').includes(route);
+        node.classList.toggle('llm', llm);
+        if (animate) replay(node, 'switching');
+      }
       for (const el of fig.querySelectorAll<HTMLElement>('[data-only]')) {
         const on = el.dataset.only === route;
-        if (el.classList.contains('node')) {
-          el.style.display = on ? 'block' : 'none';
-        } else if (el.classList.contains('v')) {
+        if (el.classList.contains('v')) {
           el.classList.toggle('first', on);
           el.classList.toggle('active', on);
           el.style.order = on ? '-1' : '0';
-          const or = el.querySelector<HTMLElement>('.or');
-          if (or) or.style.display = on ? 'none' : '';
-          if (!on && !el.querySelector('.or')) {
-            const s = document.createElement('span');
-            s.className = 'or';
-            s.textContent = 'or ';
-            el.prepend(s);
+          let or = el.querySelector<HTMLElement>('.or');
+          if (!or) {
+            or = document.createElement('span');
+            or.className = 'or';
+            or.textContent = 'or ';
+            el.prepend(or);
           }
+          or.style.display = on ? 'none' : '';
+          const vt = el.querySelector<HTMLElement>('.vt');
+          if (vt)
+            vt.textContent = (on ? vt.dataset.main : vt.dataset.alt) ?? '';
+          if (on && animate) replay(el, 'enter');
         } else if (el.classList.contains('metric')) {
           el.hidden = !on;
+          if (on && animate) replay(el, 'enter');
         }
       }
     };
@@ -352,9 +423,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     if (sw && buttons.length) {
       sw.hidden = false;
       for (const b of buttons) {
-        b.addEventListener('click', () => apply(b.dataset.set ?? ''));
+        b.addEventListener('click', () => {
+          if (b.getAttribute('aria-pressed') === 'true') return;
+          apply(b.dataset.set ?? '', true);
+        });
       }
-      apply(buttons[0].dataset.set ?? '');
+      apply(buttons[0].dataset.set ?? '', false);
     }
 
     for (const m of fig.querySelectorAll<HTMLElement>('.metric[data-pin]')) {
