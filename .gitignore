@@ -3,3 +3,6 @@ dist/
 .astro/
 *.zip
 docs/
+
+# Design plans, notes and mockups stay local
+design/
