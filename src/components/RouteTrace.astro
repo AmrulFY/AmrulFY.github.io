@@ -1,0 +1,377 @@
+---
+// Signature UI: a project drawn as the route a request takes.
+// Circle = code step, filled square = LLM call. Each metric is pinned to
+// the step it measures. Reasons: design/REVISION-PLAN.md section 2.
+//
+// Without JS every route and metric is visible, with forks written as
+// "X / or Y". The script adds the route switch and the pin highlight.
+import type { CollectionEntry } from 'astro:content';
+
+type Trace = NonNullable<CollectionEntry<'projects'>['data']['trace']>;
+
+interface Props {
+  trace: Trace;
+  id: string;
+}
+
+const { trace, id } = Astro.props;
+const routes = trace.routes ?? [];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<figure class="trace" data-trace aria-labelledby={`${id}-cap`}>
+  <figcaption id={`${id}-cap`} class="visually-hidden">
+    Route of one request, step by step. Steps marked LLM call use a language
+    model; the others are code.
+  </figcaption>
+
+  {routes.length > 1 && (
+    <div class="switch mono" role="group" aria-label="Choose a route" hidden>
+      <span aria-hidden="true">Route:</span>
+      {routes.map((r, i) => (
+        <button
+          type="button"
+          data-set={r.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {r.label}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <ol class="steps" style={`--n:${trace.steps.length}`}>
+    {trace.steps.map((s, i) => (
+      <li class="step" data-step={i + 1}>
+        {s.variants ? (
+          s.variants.map((v, j) => (
+            <span
+              class:list={['node', { llm: v.llm, first: j === 0 }]}
+              data-only={v.route}
+              aria-hidden="true"
+            />
+          ))
+        ) : (
+          <span class:list={['node', { llm: s.llm }]} aria-hidden="true" />
+        )}
+        <span class="n mono">{pad(i + 1)}</span>
+        <span class="labels">
+          {s.variants ? (
+            s.variants.map((v, j) => (
+              <span class:list={['v', { first: j === 0 }]} data-only={v.route}>
+                {j > 0 && <span class="or">or </span>}
+                {v.label}
+                {v.llm && <span class="visually-hidden"> (LLM call)</span>}
+              </span>
+            ))
+          ) : (
+            <span class="label">
+              {s.label}
+              {s.llm && <span class="visually-hidden"> (LLM call)</span>}
+            </span>
+          )}
+        </span>
+      </li>
+    ))}
+  </ol>
+
+  {trace.metrics.length > 0 && (
+    <ul class="readout">
+      {trace.metrics.map((m) => (
+        <li class="metric" tabindex="0" data-pin={m.at} data-only={m.route}>
+          <span class="at mono">
+            at <b>{pad(m.at)}</b> {m.label}
+          </span>
+          <span class="val">
+            {m.from && (
+              <>
+                <span class="from">{m.from}</span>
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+                <span class="visually-hidden">to</span>
+              </>
+            )}
+            <span class:list={['to', { flat: m.flat }]}>{m.to}</span>
+          </span>
+          <span class="note">{m.note}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+</figure>
+
+<style>
+  .trace {
+    margin-top: 2rem;
+  }
+
+  /* --- Route switch (JS only) --- */
+  .switch {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    color: var(--muted);
+  }
+  .switch[hidden] {
+    display: none;
+  }
+  .switch button {
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    cursor: pointer;
+  }
+  .switch button:hover {
+    border-color: var(--muted);
+  }
+  .switch button[aria-pressed='true'] {
+    border-color: var(--ink);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* --- Steps on one line --- */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  .step {
+    position: relative;
+    padding: 1.75rem 0.75rem 0 0;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent-line);
+  }
+  .step:first-child::before {
+    left: 0.375rem;
+  }
+  .step:last-child::before {
+    right: auto;
+    width: 0.375rem;
+  }
+
+  .node {
+    position: absolute;
+    top: 0.125rem;
+    left: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent-line);
+    transition: transform 0.15s ease;
+  }
+  .node.llm {
+    border-radius: 2px;
+    background: var(--accent-line);
+  }
+  /* Fork without JS: only the first variant's node is drawn. */
+  .node[data-only]:not(.first) {
+    display: none;
+  }
+
+  .n {
+    display: block;
+    color: var(--muted);
+  }
+  .labels {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.125rem;
+  }
+  .label,
+  .v.first {
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .v:not(.first) {
+    margin-top: 0.375rem;
+    font-size: var(--fs-sm);
+    line-height: 1.3;
+    color: var(--muted);
+  }
+
+  /* With JS: the chosen route's variant leads, the other reads "or X". */
+  [data-route] .node[data-only] {
+    display: none;
+  }
+  .metric[hidden] {
+    display: none;
+  }
+  .step.lit .node {
+    transform: scale(1.35);
+  }
+  .step.lit .label,
+  .step.lit .v.active {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* --- Readout --- */
+  .readout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    margin-top: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .metric:focus-visible {
+    outline-offset: -2px;
+  }
+  .at {
+    color: var(--muted);
+  }
+  .at b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .metric.lit .at b {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-line);
+    text-underline-offset: 3px;
+  }
+  .val {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    font-size: var(--fs-metric);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .from {
+    font-size: var(--fs-lead);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .arrow {
+    color: var(--ink);
+  }
+  .to {
+    color: var(--accent);
+  }
+  .to.flat {
+    color: var(--ink);
+  }
+  .note {
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  /* --- Narrow screens: the route runs down, line on the left --- */
+  @media (max-width: 44rem) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .step {
+      padding: 0 0 1.25rem 1.75rem;
+    }
+    .step::before {
+      top: 0;
+      bottom: 0;
+      left: 0.375rem;
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+    .step:first-child::before {
+      top: 0.5rem;
+      left: 0.375rem;
+    }
+    .step:last-child::before {
+      bottom: auto;
+      width: 2px;
+      height: 0.5rem;
+    }
+    .node {
+      top: 0.3rem;
+    }
+  }
+</style>
+
+<script>
+  // Route switch: the chosen route's fork label leads, its node is drawn,
+  // and only its metrics show. Pins: a metric lights the step it measures.
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-trace]')) {
+    const sw = fig.querySelector<HTMLElement>('.switch');
+    const buttons = [
+      ...fig.querySelectorAll<HTMLButtonElement>('.switch [data-set]'),
+    ];
+
+    const apply = (route: string) => {
+      fig.dataset.route = route;
+      for (const b of buttons) {
+        b.setAttribute('aria-pressed', String(b.dataset.set === route));
+      }
+      for (const el of fig.querySelectorAll<HTMLElement>('[data-only]')) {
+        const on = el.dataset.only === route;
+        if (el.classList.contains('node')) {
+          el.style.display = on ? 'block' : 'none';
+        } else if (el.classList.contains('v')) {
+          el.classList.toggle('first', on);
+          el.classList.toggle('active', on);
+          el.style.order = on ? '-1' : '0';
+          const or = el.querySelector<HTMLElement>('.or');
+          if (or) or.style.display = on ? 'none' : '';
+          if (!on && !el.querySelector('.or')) {
+            const s = document.createElement('span');
+            s.className = 'or';
+            s.textContent = 'or ';
+            el.prepend(s);
+          }
+        } else if (el.classList.contains('metric')) {
+          el.hidden = !on;
+        }
+      }
+    };
+
+    if (sw && buttons.length) {
+      sw.hidden = false;
+      for (const b of buttons) {
+        b.addEventListener('click', () => apply(b.dataset.set ?? ''));
+      }
+      apply(buttons[0].dataset.set ?? '');
+    }
+
+    for (const m of fig.querySelectorAll<HTMLElement>('.metric[data-pin]')) {
+      const step = fig.querySelector(`.step[data-step="${m.dataset.pin}"]`);
+      if (!step) continue;
+      const on = () => {
+        step.classList.add('lit');
+        m.classList.add('lit');
+      };
+      const off = () => {
+        step.classList.remove('lit');
+        m.classList.remove('lit');
+      };
+      m.addEventListener('mouseenter', on);
+      m.addEventListener('mouseleave', off);
+      m.addEventListener('focus', on);
+      m.addEventListener('blur', off);
+    }
+  }
+</script>

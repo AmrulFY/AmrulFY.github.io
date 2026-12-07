@@ -6,108 +6,68 @@ interface Props {
 }
 
 const { projects } = Astro.props;
+
+// One-word kind for the index: "Work, with team" -> "Work",
+// "IDCamp course" -> "Course".
+const shortKind = (kind: string) =>
+  /course/i.test(kind) ? 'Course' : kind.split(',')[0];
 ---
 
-<!-- ARIA roles are explicit because the narrow layout changes `display`,
-     which makes some browsers drop the native table semantics. -->
-<table role="table" aria-label="Project index">
-  <thead role="rowgroup">
-    <tr role="row">
-      <th role="columnheader" scope="col">
-        Year
-      </th>
-      <th role="columnheader" scope="col">
-        Project
-      </th>
-      <th role="columnheader" scope="col">
-        Kind
-      </th>
-      <th role="columnheader" scope="col">
-        State
-      </th>
-    </tr>
-  </thead>
-  <tbody role="rowgroup">
-    {projects.map(({ data }) => (
-      <tr role="row">
-        <td role="cell" class="year">
-          {data.year}
-        </td>
-        <td role="cell" class="title">
-          {data.link ? <a href={data.link}>{data.title}</a> : data.title}
-        </td>
-        <td role="cell" class="kind">
-          {data.kind}
-        </td>
-        <td role="cell" class="state">
-          {data.status}
-        </td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+<ol class="index">
+  {projects.map(({ data }) => (
+    <li>
+      <span class="y mono">{data.year}</span>
+      <span class="t">{data.title}</span>
+      <span class="k mono">{shortKind(data.kind)}</span>
+      <span class="l mono">
+        {data.link && (
+          <a href={data.link}>
+            Repo<span class="visually-hidden">: {data.title}</span>
+          </a>
+        )}
+      </span>
+    </li>
+  ))}
+</ol>
 
 <style>
-  table {
-    font-size: var(--fs-sm);
-  }
-
-  td {
+  li {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr) 7rem 3.5rem;
+    align-items: baseline;
     padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
   }
-
-  .year {
+  li:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .y,
+  .k {
     color: var(--muted);
   }
-
-  .title {
-    max-width: 34rem;
-    color: var(--ink);
+  .t {
+    font-weight: 500;
+    padding-right: 1.5rem;
+  }
+  .l a {
+    display: inline-block;
+    padding-block: 0.25rem;
   }
 
-  /* Narrow screens: each row becomes a block. Title first, then
-     "year · kind · state" as one muted line. */
   @media (max-width: 44rem) {
-    thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+    li {
+      grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+      row-gap: 0.125rem;
     }
-
-    tbody,
-    tr,
-    td {
-      display: block;
+    .t {
+      grid-column: 2 / -1;
+      padding-right: 0;
     }
-
-    tr {
-      display: flex;
-      flex-wrap: wrap;
-      padding-block: 0.875rem;
-      border-bottom: 1px solid var(--line);
+    .k {
+      grid-column: 2;
     }
-
-    td {
-      padding: 0;
-      border: 0;
-      font-size: var(--fs-xs);
-      color: var(--muted);
-    }
-
-    .title {
-      order: -1;
-      flex-basis: 100%;
-      max-width: none;
-      margin-bottom: 0.25rem;
-      font-size: var(--fs-sm);
-      color: var(--ink);
-    }
-
-    .kind::before,
-    .state::before {
-      content: '\00a0·\00a0';
+    .l {
+      grid-column: 3;
     }
   }
 </style>

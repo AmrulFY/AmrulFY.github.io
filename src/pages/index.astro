@@ -13,7 +13,6 @@ const projects = await getCollection('projects');
 const featured = projects
   .filter((p) => p.data.featured)
   .sort((a, b) => a.data.order - b.data.order);
-const [lead, ...pair] = featured;
 const rest = projects
   .filter((p) => !p.data.featured)
   .sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
@@ -24,29 +23,57 @@ const rest = projects
   <main id="main">
     <Hero />
 
-    <section id="work" class="ruled" aria-labelledby="work-title">
+    <section id="work" aria-labelledby="work-title">
       <div class="container">
-        <h2 id="work-title" class="sec-title">
-          <span class="sec">§1</span> Selected work
-        </h2>
-        {lead && (
-          <div class="lead-case">
-            <CaseStudy project={lead} wide />
+        <div class="head">
+          <h2 id="work-title">Selected work</h2>
+          <div>
+            <p>
+              Each project is drawn as the route a request takes. Numbers are
+              pinned to the step they measure.
+            </p>
+            <p class="legend mono">
+              <span>
+                <svg width="14" height="14" aria-hidden="true">
+                  <circle
+                    cx="7"
+                    cy="7"
+                    r="5"
+                    fill="none"
+                    stroke="var(--accent-line)"
+                    stroke-width="2"
+                  ></circle>
+                </svg>
+                Code step
+              </span>
+              <span>
+                <svg width="14" height="14" aria-hidden="true">
+                  <rect
+                    x="1"
+                    y="1"
+                    width="12"
+                    height="12"
+                    rx="2"
+                    fill="var(--accent-line)"
+                  ></rect>
+                </svg>
+                LLM call
+              </span>
+            </p>
           </div>
-        )}
-        <div class="pair">
-          {pair.map((p) => (
-            <CaseStudy project={p} />
-          ))}
         </div>
+        {featured.map((p) => (
+          <CaseStudy project={p} />
+        ))}
       </div>
     </section>
 
-    <section id="index" class="ruled" aria-labelledby="index-title">
+    <section id="index" aria-labelledby="index-title">
       <div class="container">
-        <h2 id="index-title" class="sec-title">
-          <span class="sec">§2</span> Everything else
-        </h2>
+        <div class="head">
+          <h2 id="index-title">Everything else</h2>
+          <p>One line each. Repos are linked where they are public.</p>
+        </div>
         <ProjectIndex projects={rest} />
       </div>
     </section>
@@ -58,19 +85,18 @@ const rest = projects
 </Base>
 
 <style>
-  .lead-case {
-    padding-bottom: 3.5rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .pair {
+  .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 3rem 3.5rem;
-    padding-top: 3.5rem;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.5rem;
   }
-
-  .pair > :global(*) {
-    flex: 1 1 22rem;
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  #work {
+    padding-top: 0;
   }
 </style>

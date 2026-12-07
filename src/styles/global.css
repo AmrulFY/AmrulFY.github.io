@@ -1,6 +1,6 @@
 /* =============================================
    GLOBAL STYLES, AmrulFY portfolio
-   Direction: design/DESIGN.md (ENERGY 2 / RHYTHM 2 / MOTION 1)
+   Direction: design/REVISION-PLAN.md (modern, one signature: route trace)
    ============================================= */
 
 /* --- Reset --- */
@@ -15,7 +15,7 @@
 /* --- Base --- */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: var(--nav-h);
+  scroll-padding-top: 1rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -26,6 +26,8 @@ body {
   color: var(--ink);
   background-color: var(--bg);
   overflow-x: hidden;
+  /* Clear numerals everywhere: tabular, lining, slashed zero. */
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
 }
 
 /* --- Typography --- */
@@ -33,23 +35,23 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
 h1 {
   font-size: var(--fs-h1);
-  line-height: 1.08;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 h2 {
   font-size: var(--fs-h2);
+  letter-spacing: -0.015em;
 }
 h3 {
   font-size: var(--fs-h3);
-  font-weight: 500;
 }
 
 p {
@@ -62,7 +64,13 @@ strong {
   color: var(--ink);
 }
 
-/* Links are underlined text. Hover thickens the line, no color shift. */
+/* Small technical labels: step numbers, years, kinds. Never headings. */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+}
+
 a {
   color: inherit;
   text-decoration: underline;
@@ -85,38 +93,6 @@ ol {
   list-style: none;
 }
 
-/* Tabular figures for every metric and date column. */
-.num {
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-/* --- Tables (the "Measured" motif and the project index) --- */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-caption {
-  text-align: left;
-  font-family: var(--font-serif);
-  font-style: italic;
-  color: var(--muted);
-  padding-bottom: var(--space-sm);
-}
-th,
-td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.625rem 1rem 0.625rem 0;
-  border-bottom: 1px solid var(--line);
-}
-thead th {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--muted);
-  border-bottom-color: var(--ink);
-}
-
 /* --- Layout --- */
 .container {
   width: min(100% - 2.5rem, var(--maxw));
@@ -124,25 +100,29 @@ thead th {
 }
 
 section {
-  padding-block: clamp(3.5rem, 8vw, 6rem);
+  padding-block: 0 clamp(3.5rem, 8vw, 6rem);
 }
 
-/* --- Sections: a 1px ink rule on top and a "§n" paper-style title --- */
-section.ruled {
-  padding-block: 0 clamp(3.5rem, 8vw, 5.5rem);
-}
-section.ruled > .container {
-  border-top: 1px solid var(--ink);
-  padding-top: 1.5rem;
-}
-
-.sec-title {
+/* Section head: a strong top rule, title in the rail, note on the right. */
+.head {
+  display: grid;
+  grid-template-columns: var(--rail) 1fr;
+  gap: 0.5rem 0;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 1.25rem;
   margin-bottom: 2.5rem;
 }
-
-.sec {
-  font-style: italic;
+.head h2 {
+  padding-right: 2rem;
+}
+.head p {
   color: var(--muted);
+  max-width: 56ch;
+}
+@media (max-width: 44rem) {
+  .head {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* --- Accessibility --- */

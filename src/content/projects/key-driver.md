@@ -1,5 +1,5 @@
 ---
-title: "Key driver analysis for CSI and NPS (Cronbach's alpha, PCA, LMG)"
+title: 'Key driver analysis for CSI and NPS'
 year: 2026
 kind: 'Work'
 status: 'Production'

@@ -1,5 +1,5 @@
 ---
-title: 'TFX pipeline that classifies AI-written and student-written text'
+title: 'TFX pipeline for AI-written vs student-written text'
 year: 2024
 kind: 'Cloudeka course'
 status: 'Done'

@@ -1,41 +1,57 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// One entry per project. Featured entries render as case studies (§1),
-// the rest as rows in the index table (§2). Numbers come only from
+// One step on a route trace. `llm` marks a step that calls an LLM.
+// `variants` turns the step into a fork: one label per route.
+const step = z.object({
+  label: z.string(),
+  llm: z.boolean().default(false),
+  variants: z
+    .array(
+      z.object({
+        route: z.string(),
+        label: z.string(),
+        llm: z.boolean().default(false),
+      })
+    )
+    .optional(),
+});
+
+// A number pinned to the step it measures (`at` is 1-based).
+// `flat` marks a result that did not improve: shown in ink, not the accent.
+const metric = z.object({
+  at: z.number().int().positive(),
+  label: z.string(),
+  from: z.string().optional(),
+  to: z.string(),
+  note: z.string(),
+  route: z.string().optional(),
+  flat: z.boolean().default(false),
+});
+
+// One entry per project. Featured entries render as case studies with a
+// route trace; the rest as one line in the index. Numbers come only from
 // docs/Master_Dokumentasi_Proyek_v2.md (kept local, not committed).
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
     year: z.number(),
-    period: z.string().optional(), // case-study meta line, e.g. "Jan to Jun 2026"
     kind: z.string(), // "Work", "Work, with team", "Personal", "IDCamp course"
     status: z.string(),
     featured: z.boolean().default(false),
     order: z.number().default(99),
+    summary: z.string().optional(), // one sentence, featured only
     stack: z.array(z.string()).default([]),
-    // "Measured" table: baseline vs result. `best` marks the one accented cell.
-    measured: z
-      .array(
-        z.object({
-          label: z.string(),
-          baseline: z.string(),
-          result: z.string(),
-          best: z.boolean().default(false),
-        })
-      )
-      .optional(),
-    // Single headline figure for smaller case studies.
-    figure: z
+    trace: z
       .object({
-        before: z.string().optional(),
-        after: z.string(),
-        label: z.string().optional(),
-        note: z.string(),
+        routes: z
+          .array(z.object({ id: z.string(), label: z.string() }))
+          .optional(),
+        steps: z.array(step).min(2),
+        metrics: z.array(metric).default([]),
       })
       .optional(),
-    note: z.string().optional(),
     link: z.string().url().optional(),
   }),
 });

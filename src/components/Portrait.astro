@@ -1,0 +1,237 @@
+---
+// Portrait with a halftone layer. JS redraws the photo as ink dots on the
+// page colour, so it follows both themes, and a round lens shows the real
+// photo under the pointer (tap on touch screens). The lens ring uses the
+// route accent; the caption reads the lens position in the same mono
+// numerals as the route steps. Without JS the plain photo shows.
+import { Picture } from 'astro:assets';
+// Head-and-shoulders crop of ft.png (280 px square), so the face fills the
+// frame and survives the halftone.
+import portrait from '../assets/portrait.png';
+import { site } from '../data/site';
+---
+
+<figure class="portrait" data-portrait>
+  <div class="frame">
+    <Picture
+      src={portrait}
+      alt={`Portrait of ${site.name}`}
+      widths={[140, 280]}
+      sizes="(max-width: 44rem) 96px, 240px"
+      formats={['avif', 'webp']}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <figcaption class="mono" aria-hidden="true"></figcaption>
+</figure>
+
+<style>
+  .portrait {
+    width: 100%;
+  }
+  .frame {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--bg-raised);
+    touch-action: pan-y;
+  }
+  .frame :global(img),
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  canvas {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    cursor: crosshair;
+  }
+  .ready canvas {
+    opacity: 1;
+  }
+  figcaption {
+    min-height: 1.25rem;
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  const CELL = 4.5; // target css px per halftone cell
+  const pad = (n: number) => String(Math.round(n)).padStart(3, '0');
+
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-portrait]')) {
+    const img = fig.querySelector('img');
+    const canvas = fig.querySelector('canvas');
+    const cap = fig.querySelector('figcaption');
+    if (!img || !canvas || !cap) continue;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) continue;
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hover = matchMedia('(hover: hover)').matches;
+    const hint = hover ? 'Point at the photo' : 'Tap the photo';
+    const dots = document.createElement('canvas');
+    let size = 0;
+    let dpr = 1;
+    // Lens state: target and drawn position/radius.
+    const lens = { x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0 };
+    let frame = 0;
+
+    // Square crop matching object-fit: cover, centred.
+    const crop = () => {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const s = Math.min(w, h);
+      return { sx: (w - s) / 2, sy: (h - s) / 2, s };
+    };
+
+    const renderDots = () => {
+      size = canvas.clientWidth;
+      if (!size || !img.naturalWidth) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = dots.width = Math.round(size * dpr);
+      canvas.height = dots.height = Math.round(size * dpr);
+
+      // About one dot per 4.5 css px, kept between 24 and 48 across.
+      const cols = Math.max(24, Math.min(48, Math.round(size / CELL)));
+      const sample = document.createElement('canvas');
+      sample.width = sample.height = cols;
+      const sctx = sample.getContext('2d', { willReadFrequently: true });
+      if (!sctx) return;
+      const { sx, sy, s } = crop();
+      sctx.drawImage(img, sx, sy, s, s, 0, 0, cols, cols);
+      const px = sctx.getImageData(0, 0, cols, cols).data;
+
+      const css = getComputedStyle(document.documentElement);
+      const bg = css.getPropertyValue('--bg').trim();
+      const ink = css.getPropertyValue('--ink').trim();
+      const dark = document.documentElement.dataset.theme === 'dark';
+
+      const d = dots.getContext('2d');
+      if (!d) return;
+      d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      d.fillStyle = bg;
+      d.fillRect(0, 0, size, size);
+      d.fillStyle = ink;
+      // Luminance per cell, then stretch between the 3rd and 97th
+      // percentile so the face reads against the dark background.
+      const lum = new Float32Array(cols * cols);
+      for (let k = 0; k < lum.length; k++) {
+        const i = k * 4;
+        lum[k] =
+          (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
+      }
+      const sorted = Float32Array.from(lum).sort();
+      const lo = sorted[Math.floor(sorted.length * 0.03)];
+      const hi = sorted[Math.floor(sorted.length * 0.97)];
+      const span = Math.max(hi - lo, 0.05);
+
+      const step = size / cols;
+      for (let y = 0; y < cols; y++) {
+        for (let x = 0; x < cols; x++) {
+          let l = lum[y * cols + x];
+          l = Math.min(1, Math.max(0, (l - lo) / span)) ** 0.8;
+          // Ink dots mark shadow on a light page and light on a dark page.
+          const amount = dark ? l : 1 - l;
+          const r = (step / 2) * 1.05 * Math.sqrt(amount);
+          if (r < 0.35) continue;
+          d.beginPath();
+          d.arc(x * step + step / 2, y * step + step / 2, r, 0, Math.PI * 2);
+          d.fill();
+        }
+      }
+      fig.classList.add('ready');
+      draw();
+    };
+
+    const draw = () => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(dots, 0, 0);
+      if (lens.r > 0.5) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lens.x, lens.y, lens.r, 0, Math.PI * 2);
+        ctx.clip();
+        const { sx, sy, s } = crop();
+        ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(lens.x, lens.y, lens.r, 0, Math.PI * 2);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = getComputedStyle(fig)
+          .getPropertyValue('--accent-line')
+          .trim();
+        ctx.stroke();
+      }
+    };
+
+    const tick = () => {
+      const k = reduce ? 1 : 0.22;
+      lens.x += (lens.tx - lens.x) * k;
+      lens.y += (lens.ty - lens.y) * k;
+      lens.r += (lens.tr - lens.r) * k;
+      draw();
+      const moving =
+        Math.abs(lens.tx - lens.x) > 0.3 ||
+        Math.abs(lens.ty - lens.y) > 0.3 ||
+        Math.abs(lens.tr - lens.r) > 0.3;
+      frame = moving ? requestAnimationFrame(tick) : 0;
+      if (!moving && lens.tr === 0) lens.r = 0;
+    };
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    const aim = (e: PointerEvent, open: boolean) => {
+      const rect = canvas.getBoundingClientRect();
+      lens.tx = e.clientX - rect.left;
+      lens.ty = e.clientY - rect.top;
+      if (lens.r < 0.5) {
+        lens.x = lens.tx;
+        lens.y = lens.ty;
+      }
+      lens.tr = open ? size * 0.24 : 0;
+      cap.textContent = open
+        ? `lens x ${pad((lens.tx / size) * 100)} · y ${pad((lens.ty / size) * 100)}`
+        : hint;
+      kick();
+    };
+    const close = () => {
+      lens.tr = 0;
+      cap.textContent = hint;
+      kick();
+    };
+
+    if (hover) {
+      canvas.addEventListener('pointermove', (e) => aim(e, true));
+      canvas.addEventListener('pointerleave', close);
+    } else {
+      canvas.addEventListener('pointerdown', (e) =>
+        lens.tr > 0 ? close() : aim(e, true)
+      );
+    }
+
+    const start = () => {
+      cap.textContent = hint;
+      renderDots();
+    };
+    if (img.complete && img.naturalWidth) start();
+    else img.addEventListener('load', start, { once: true });
+
+    new ResizeObserver(
+      () => fig.classList.contains('ready') && renderDots()
+    ).observe(canvas);
+    new MutationObserver(renderDots).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+</script>

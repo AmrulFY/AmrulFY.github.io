@@ -1,5 +1,5 @@
 ---
-title: 'TFX pipeline for stress prediction, served with TF Serving, Prometheus and Grafana'
+title: 'TFX pipeline for stress prediction, with monitoring'
 year: 2024
 kind: 'Cloudeka course'
 status: 'Done'

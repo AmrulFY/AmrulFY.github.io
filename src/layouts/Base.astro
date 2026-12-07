@@ -1,12 +1,12 @@
 ---
-// Newsreader for headings, Source Sans 3 for body. Reasons in design/DESIGN.md.
-// The wght-only Newsreader files are less than half the size of the opsz ones.
-import '@fontsource-variable/newsreader/wght.css';
-import '@fontsource-variable/newsreader/wght-italic.css';
-import '@fontsource-variable/source-sans-3';
+// Hanken Grotesk for text, IBM Plex Mono for small labels.
+// Reasons in design/REVISION-PLAN.md section 3.
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 // Preload the two Latin files every page paints with first.
-import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
-import sansUrl from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
+import sansUrl from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import monoUrl from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { site } from '../data/site';
@@ -32,7 +32,7 @@ const jsonLd = {
     <title>{title}</title>
     <link
       rel="preload"
-      href={serifUrl}
+      href={monoUrl}
       as="font"
       type="font/woff2"
       crossorigin

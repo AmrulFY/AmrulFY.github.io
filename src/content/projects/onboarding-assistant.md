@@ -1,5 +1,5 @@
 ---
-title: 'RAG assistant that explains business dashboards to their users'
+title: 'RAG assistant that explains business dashboards'
 year: 2026
 kind: 'Work'
 status: 'Production'

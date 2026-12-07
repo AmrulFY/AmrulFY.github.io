@@ -2,72 +2,92 @@
 import { site } from '../data/site';
 
 const { timeline, talks, tools } = site.background;
+const [work, study, teaching] = timeline;
+const dated = [
+  { label: 'Experience', item: work },
+  { label: 'Education', item: study },
+  { label: 'Teaching', item: teaching },
+];
 ---
 
-<section id="background" class="ruled" aria-labelledby="background-title">
+<section id="background" aria-labelledby="background-title">
   <div class="container">
-    <h2 id="background-title" class="sec-title">
-      <span class="sec">§3</span> Background
-    </h2>
-    <div class="cols">
-      <div>
-        <h3>Work and study</h3>
-        <ul>
-          {timeline.map((t) => (
-            <li>
-              <span class="when num">{t.when}</span>
-              {t.what}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <h3>Talks I have given</h3>
-        <ul>
-          {talks.map((t) => (
-            <li>{t}</li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <h3>Tools I use most</h3>
-        <ul>
-          {tools.map((t) => (
-            <li>{t}</li>
-          ))}
-        </ul>
-      </div>
+    <div class="head">
+      <h2 id="background-title">Background</h2>
+      <p>Work, study and teaching, on one grid.</p>
     </div>
+    <!-- One grid: labels in the rail, content on the right, rules run
+         across both columns so every row lines up. -->
+    <dl>
+      {dated.map(({ label, item }) => (
+        <div class="row">
+          <dt class="mono">{label}</dt>
+          <dd class="dated">
+            <span class="when mono">{item.when}</span>
+            <span>{item.what}</span>
+          </dd>
+        </div>
+      ))}
+      <div class="row">
+        <dt class="mono">Talks</dt>
+        <dd>
+          <ul>
+            {talks.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+      <div class="row">
+        <dt class="mono">Tools</dt>
+        <dd>
+          <ul>
+            {tools.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    </dl>
   </div>
 </section>
 
 <style>
-  .cols {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2.5rem 3rem;
+  .row {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
   }
-
-  .cols > div {
-    flex: 1 1 16rem;
-    min-width: 0;
+  .row:first-child {
+    border-top: 1px solid var(--line);
   }
-
-  h3 {
-    font-family: var(--font);
-    font-size: var(--fs-body);
-    font-weight: 600;
-    margin-bottom: 0.75rem;
-  }
-
-  li {
-    color: var(--ink-2);
-    margin-bottom: 0.75rem;
-  }
-
-  .when {
-    display: block;
-    font-size: var(--fs-sm);
+  dt {
     color: var(--muted);
+    padding: 0.15rem 2rem 0 0;
+  }
+  .dated {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .when {
+    color: var(--muted);
+    padding-top: 0.15rem;
+  }
+  ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 44rem) {
+    .row {
+      grid-template-columns: 1fr;
+      row-gap: 0.25rem;
+    }
+    .dated {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
   }
 </style>
