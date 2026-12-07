@@ -12,39 +12,51 @@ const { projects } = Astro.props;
 const shortKind = (kind: string) =>
   /course/i.test(kind) ? 'Course' : kind.split(',')[0];
 
-// Repo name for the hover label, from the last part of the URL.
-const repoName = (url: string) =>
-  new URL(url).pathname.split('/').filter(Boolean).pop() ?? 'Repo';
+// What the link points to, read from its host: a GitHub repo, a Hugging
+// Face model, or anything else as a deployed demo. `full` is the hover
+// label: the repo or model name, or the demo's host.
+const linkInfo = (url: string) => {
+  const u = new URL(url);
+  const last = u.pathname.split('/').filter(Boolean).pop();
+  if (u.hostname === 'github.com')
+    return { short: 'Repo', full: last ?? 'Repo', sr: 'GitHub repository' };
+  if (u.hostname === 'huggingface.co')
+    return { short: 'Model', full: last ?? 'Model', sr: 'Hugging Face model' };
+  return { short: 'Demo', full: u.hostname, sr: 'live demo' };
+};
 ---
 
-<!-- Rows with a public repo are links across the whole row: the title is
-     the only <a>, its ::after covers the row. On hover the title draws its
-     line and "Repo" turns into the repo name. -->
+<!-- Linked rows are links across the whole row: the title is the only <a>,
+     its ::after covers the row. On hover the title draws its line and the
+     short label (Repo, Model, Demo) turns into the name. -->
 <ol class="index">
-  {projects.map(({ data }) => (
-    <li class:list={{ linked: !!data.link }}>
-      <span class="y mono">{data.year}</span>
-      <span class="t">
-        {data.link ? (
-          <a href={data.link}>
-            {data.title}
-            <span class="visually-hidden"> (GitHub repository)</span>
-          </a>
-        ) : (
-          data.title
-        )}
-      </span>
-      <span class="k mono">{shortKind(data.kind)}</span>
-      <span class="r mono" aria-hidden="true">
-        {data.link && (
-          <>
-            <span class="short">Repo</span>
-            <span class="full">{repoName(data.link)}</span>
-          </>
-        )}
-      </span>
-    </li>
-  ))}
+  {projects.map(({ data }) => {
+    const info = data.link ? linkInfo(data.link) : null;
+    return (
+      <li class:list={{ linked: !!info }}>
+        <span class="y mono">{data.year}</span>
+        <span class="t">
+          {info ? (
+            <a href={data.link}>
+              {data.title}
+              <span class="visually-hidden"> ({info.sr})</span>
+            </a>
+          ) : (
+            data.title
+          )}
+        </span>
+        <span class="k mono">{shortKind(data.kind)}</span>
+        <span class="r mono" aria-hidden="true">
+          {info && (
+            <>
+              <span class="short">{info.short}</span>
+              <span class="full">{info.full}</span>
+            </>
+          )}
+        </span>
+      </li>
+    );
+  })}
 </ol>
 
 <style>

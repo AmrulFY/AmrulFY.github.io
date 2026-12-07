@@ -36,6 +36,8 @@ link: https://github.com/AmrulFY/... # opsional, membuat seluruh baris bisa dikl
 ---
 ```
 
+Label di kolom kanan mengikuti jenis tautan: `github.com` jadi "Repo", `huggingface.co` jadi "Model", dan domain lain (aplikasi yang sudah di-deploy) jadi "Demo". Saat di-hover, label berubah jadi nama repo atau model, atau domain demo.
+
 **Proyek unggulan** (studi kasus di "Selected work", dengan route trace):
 
 ```yaml
