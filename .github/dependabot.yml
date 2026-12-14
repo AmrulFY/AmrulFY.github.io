@@ -10,6 +10,10 @@ updates:
       # Remove this once it accepts TypeScript 7.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # vite is pinned to ^6.4.6 via overrides (CVE-2026-140097); Astro 6+ needs vite 7/8.
+      # Remove this and the override when migrating Astro.
+      - dependency-name: astro
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
